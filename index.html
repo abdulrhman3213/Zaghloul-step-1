@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>USMLE Command Center</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3022/3022240.png">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap');
+
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --accent: #f59e0b;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: 'IBM Plex Sans Arabic', sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding-bottom: 100px;
+        }
+
+        /* Layout */
+        header { 
+            background: var(--card); 
+            padding: 15px 20px; 
+            border-bottom: 1px solid #e2e8f0; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: var(--card); padding: 15px; border-radius: 15px; border: 1px solid #e2e8f0; }
+        .stat-label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .stat-value { font-size: 18px; font-weight: 700; margin-top: 5px; }
+
+        /* Progress Bar */
+        .progress-container { height: 6px; background: #f1f5f9; border-radius: 10px; margin-top: 8px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); transition: width 0.5s ease; }
+
+        /* Stopwatch */
+        .timer-box { 
+            background: #0f172a; 
+            color: white; 
+            padding: 25px; 
+            border-radius: 25px; 
+            text-align: center; 
+            margin-bottom: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        #display { font-family: monospace; font-size: 45px; font-weight: 700; margin: 10px 0; }
+        .timer-btn { 
+            background: var(--primary); border: none; color: white; 
+            padding: 10px 25px; border-radius: 50px; font-weight: 700; cursor: pointer;
+        }
+
+        /* Task List */
+        .task { 
+            background: var(--card); 
+            margin-bottom: 10px; 
+            padding: 15px; 
+            border-radius: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+        .task.completed { opacity: 0.5; background: #f1f5f9; }
+        .checkbox { 
+            width: 24px; height: 24px; border: 2px solid #cbd5e1; 
+            border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .task.completed .checkbox { background: #22c55e; border-color: #22c55e; color: white; }
+        .task-info h4 { margin: 0; font-size: 14px; }
+        .task-info p { margin: 0; font-size: 11px; color: #64748b; }
+
+        /* Floating Footer */
+        .footer-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(255,255,255,0.9); backdrop-filter: blur(10px);
+            padding: 15px 30px; border-radius: 50px; width: 90%; max-width: 400px;
+            display: flex; justify-content: space-between; border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <div style="font-weight: 900; font-size: 18px;">USMLE Command</div>
+        <div style="font-size: 11px; color: var(--primary); font-weight: 700;" id="lvl-display">Level 1</div>
+    </div>
+    <div style="text-align: left;">
+        <div id="xp-count" style="color: var(--accent); font-weight: 800;">0 XP</div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">UWorld Progress</div>
+            <div class="stat-value" id="uw-val">0 / 3800</div>
+            <div class="progress-container"><div class="progress-fill" id="uw-bar" style="width: 0%; background: #f97316;"></div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">BnB Pages</div>
+            <div class="stat-value" id="bnb-val">0 / 353</div>
+            <div class="progress-container"><div class="progress-fill" id="bnb-bar" style="width: 0%; background: #10b981;"></div></div>
+        </div>
+    </div>
+
+    <div class="timer-box">
+        <div class="stat-label" style="color: #94a3b8;">Focus Session</div>
+        <div id="display">00:00:00</div>
+        <button class="timer-btn" onclick="toggleTimer()" id="timer-btn">Start</button>
+        <button class="timer-btn" style="background:#334155" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div id="task-list">
+        </div>
+</div>
+
+<div class="footer-nav">
+    <div style="text-align: center;">
+        <div class="stat-label">Today</div>
+        <div id="today-score" style="font-weight: 800; color: #10b981;">0/12</div>
+    </div>
+    <div style="text-align: center;">
+        <div class="stat-label">Clinical</div>
+        <div id="clinical-score" style="font-weight: 800; color: var(--primary);">0%</div>
+    </div>
+</div>
+
+<script>
+    // --- Data ---
+    let state = JSON.parse(localStorage.getItem('usmle_state')) || {
+        xp: 0, totalXp: 0, uw: 0, bnb: 0, clinical: 0, tasks: []
+    };
+
+    const initialTasks = [
+        { id: 1, cat: 'USMLE', t: 'Base Block 1', g: '6 pages', xp: 80 },
+        { id: 2, cat: 'USMLE', t: 'Base Block 2', g: '6 pages', xp: 80 },
+        { id: 3, cat: 'USMLE', t: 'Review Yesterday', g: '40 min', xp: 40 },
+        { id: 4, cat: 'Clinical', t: 'Clinical Theory', g: '80 min', xp: 80 },
+        { id: 5, cat: 'Clinical', t: 'Clinical Practical', g: '80 min', xp: 80 },
+        { id: 6, cat: 'Clinical', t: 'Review Clinical', g: '40 min', xp: 40 },
+        { id: 7, cat: 'Review', t: 'ANKI Main', g: '60 min', xp: 60 },
+        { id: 8, cat: 'Clinical', t: 'Clinical ANKI', g: '30 min', xp: 30 },
+        { id: 9, cat: 'UWorld', t: 'UW Block 1', g: '7 Qs', xp: 50 },
+        { id: 10, cat: 'UWorld', t: 'UW Block 2', g: '7 Qs', xp: 50 },
+        { id: 11, cat: 'UWorld', t: 'UW Block 3', g: '7 Qs', xp: 50 },
+        { id: 12, cat: 'UWorld', t: 'UW Block 4', g: '7 Qs', xp: 50 }
+    ];
+
+    if (state.tasks.length === 0) state.tasks = initialTasks.map(t => ({...t, done: false}));
+
+    // --- Timer Logic ---
+    let startTime, timerInterval;
+    let running = false;
+
+    function toggleTimer() {
+        if (!running) {
+            startTime = Date.now() - (state.time || 0);
+            timerInterval = setInterval(updateTimer, 1000);
+            document.getElementById('timer-btn').innerText = 'Pause';
+            running = true;
+        } else {
+            clearInterval(timerInterval);
+            document.getElementById('timer-btn').innerText = 'Start';
+            running = false;
+        }
+    }
+
+    function updateTimer() {
+        state.time = Date.now() - startTime;
+        let s = Math.floor(state.time / 1000);
+        let h = Math.floor(s / 3600);
+        let m = Math.floor((s % 3600) / 60);
+        let sec = s % 60;
+        document.getElementById('display').innerText = 
+            `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+        save();
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        state.time = 0;
+        document.getElementById('display').innerText = "00:00:00";
+        document.getElementById('timer-btn').innerText = 'Start';
+        running = false;
+        save();
+    }
+
+    // --- Core Functions ---
+    function render() {
+        const list = document.getElementById('task-list');
+        list.innerHTML = '';
+        state.tasks.forEach(task => {
+            const div = document.createElement('div');
+            div.className = `task ${task.done ? 'completed' : ''}`;
+            div.onclick = () => toggleTask(task.id);
+            div.innerHTML = `
+                <div class="checkbox">${task.done ? '✓' : ''}</div>
+                <div class="task-info">
+                    <p>${task.cat}</p>
+                    <h4>${task.t}</h4>
+                    <p>${task.g}</p>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+
+        // Update Stats
+        document.getElementById('xp-count').innerText = `${state.xp} XP`;
+        document.getElementById('lvl-display').innerText = `Level ${Math.floor(state.totalXp/1000) + 1}`;
+        document.getElementById('uw-val').innerText = `${state.uw} / 3800`;
+        document.getElementById('uw-bar').style.width = `${(state.uw/3800)*100}%`;
+        document.getElementById('bnb-val').innerText = `${state.bnb} / 353`;
+        document.getElementById('bnb-bar').style.width = `${(state.bnb/353)*100}%`;
+        document.getElementById('today-score').innerText = `${state.tasks.filter(t=>t.done).length}/12`;
+        document.getElementById('clinical-score').innerText = `${((state.clinical/(16*7*4))*100).toFixed(1)}%`;
+    }
+
+    function toggleTask(id) {
+        const task = state.tasks.find(t => t.id === id);
+        task.done = !task.done;
+        
+        const mod = task.done ? 1 : -1;
+        state.xp += task.xp * mod;
+        if(task.done) state.totalXp += task.xp;
+        
+        if (task.cat === 'UWorld') state.uw += 7 * mod;
+        if (task.id <= 2) state.bnb += 6 * mod;
+        if (task.cat === 'Clinical') state.clinical += 1 * mod;
+
+        save();
+        render();
+    }
+
+    function save() { localStorage.setItem('usmle_state', JSON.stringify(state)); }
+
+    render();
+</script>
+</body>
+</html>
